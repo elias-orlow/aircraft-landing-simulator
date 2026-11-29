@@ -1,3 +1,5 @@
+import matplotlib.pyplot as plt
+from math import sin, cos
 from scipy.integrate import odeint
 
 #Approximation of the differential equation via Runge-Kutta
