@@ -1,5 +1,7 @@
+from application import simulation_runner
+
 def main():
-    print("Hello from aircraft-landing-calculation!")
+    simulation_runner.run_simulation()
 
 
 if __name__ == "__main__":
