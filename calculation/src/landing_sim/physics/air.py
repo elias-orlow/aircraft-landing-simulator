@@ -1,7 +1,7 @@
 # --- Dieses Modul ist zustaendig fuer die Berechnung von allem,
 #     was mit der Zusammensetzung und Temperatur der Luft zu tun hat. ---
 
-# - Vom Nutzer fesgelegte Konstanten -
+# - Vom Nutzer festgelegte Konstanten -
 # 1. Starthoehe des Flugzeugs (y_max in m)
 # 2. Hoehe der Landebahn (y_min in m)
 # 3. Temperatur auf Starthoehe des Flugzeugs (t_max in K)
@@ -36,7 +36,7 @@
 # - Die festen Konstanten werden als globale "final" oder "const" (gibt es so was in Python) globale Variablen gesetzt -
 # - Alle anderen Variablen werden als globale Variablen deklariert, aber ihnen wird noch kein Wert zugewiesen -
 
-# - TODO: Werden Getter-Methoden benoetigt? Falls ja hier einfuegen -
+# - TODO: Werden Getter-Methoden benoetigt? Falls ja hier einfuegen (z.B. Luftdichte)-
 
 # - Setzt die vom Nutzer festgelegten Konstanten -
 def set_user_constants():
