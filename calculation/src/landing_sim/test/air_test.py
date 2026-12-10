@@ -1,34 +1,47 @@
+# --- This module is designed to test the air.py module ---
+# Use method test_air().
+
 from physics import air
 from util import temperature_util as tu
 import time
 
-def test_air():
-    # Startvariablen
-    starthoehe_flugzeug: float = 1000
-    hoehe_landebahn: float = 100
-    temperatur_starthoehe: float = tu.celsius_to_kelvin(-50)
-    temperatur_landebahn: float = tu.celsius_to_kelvin(20)
-    luftfeuchtigkeit: float = 0.75
 
+# - Globale Variablen -
+
+# Konfigurationsvariablen
+abnahmerate: float = 10.0 # (in Prozent)
+
+# Startvariablen
+starthoehe_flugzeug: float = 1000
+hoehe_landebahn: float = 100
+temperatur_starthoehe: float = tu.celsius_to_kelvin(-50)
+temperatur_landebahn: float = tu.celsius_to_kelvin(20)
+luftfeuchtigkeit: float = 0.75
+
+def test_air():
     # Startvariablen setzen
     air.set_constants(starthoehe_flugzeug, hoehe_landebahn,
                       temperatur_starthoehe, temperatur_landebahn, luftfeuchtigkeit)
 
-
+    # Hoehe des Flugzeugs initialisieren
     hoehe_flugzeug = starthoehe_flugzeug
     step: int = 1
     while True:
-
+        # Updaten der Variablen des air Moduls (abhaengig von der Hoehe des Flugzeugs)
         air.update_continuous_variables(hoehe_flugzeug)
+
+        # Den aktuellen Zustand ausgeben
         print_current_state(step, hoehe_flugzeug, (hoehe_flugzeug - hoehe_landebahn))
 
+        # Wenn das Flugzeug auf der selben Hoehe wie die Landebahn ist, wird abgebrochen
         if hoehe_flugzeug <= hoehe_landebahn:
             return
 
-        hoehe_flugzeug = hoehe_flugzeug - 0.1 * (starthoehe_flugzeug - hoehe_landebahn)
+        # Abnahme der Hoehe
+        hoehe_flugzeug = hoehe_flugzeug - (abnahmerate / 100) * (starthoehe_flugzeug - hoehe_landebahn)
 
+        # Erhoehen des Index
         step = step + 1
-        time.sleep(2)
     return
 
 def print_current_state(step: int, hoehe_flugzeug: float, differenz: float):
