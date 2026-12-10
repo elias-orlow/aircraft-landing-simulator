@@ -137,40 +137,81 @@ def _set_bezugs_luftdruck():
     # 1. Formel des Bezugsluftdrucks
     basis: float = 1 - (a_standard * y_min) / (t_min + a_standard * y_min)
     exponent: float = (M * g) / (R * a_standard)
-    p0 = p_Meer * float(basis ** exponent) #type: ignore (sonst kriegt man eine warnung)
+    p0 = p_Meer * float(basis ** exponent) # type: ignore (sonst kriegt man eine warnung)
     return
 
 # - Aktualisiert die fortlaufenden Groessen -
-def update_continuous_variables():
+# y ist die aktuelle Hoehe des Flugzeugs
+def update_continuous_variables(y: float):
     # - rough outline of how this method would look like -
     # 1. Temperatur aktualisieren
-    _update_temperatur()
+    _update_temperatur(y)
     # 2. Saettigungsdampfdruck aktualisieren
     _update_saettigungsdampfdruck()
     # 3. Tatsaechlicher Dampfdruck aktualisieren
     _update_tatsaechlicher_dampfdruck()
     # 4. Lufdtruck aktualisieren
-    _update_luftdruck()
+    _update_luftdruck(y)
     # 5. Spezifische Gaskonstante aktualisieren
     _update_spezifische_gaskonstante()
     # 6. Luftdichte aktualisieren
     _update_luftdichte()
     return
 
-def _update_temperatur():
+# y ist die aktuelle Hoehe des Flugzeugs
+def _update_temperatur(y: float):
+    # 0. globale Variablen deklarieren
+    global T
+
+    # 1. Formel der Temperatur
+    T = a * (y - y_min) + t_min
     return
 
 def _update_saettigungsdampfdruck():
+    # 0. globale Variablen deklarieren
+    global p_s
+
+    # 1. Formel des Saettigungsdampfdrucks
+    zaehler: float = sdd_const_exponent_zaehler * (T - sdd_const_kelvin_korrektur_term)
+    nenner: float = sdd_const_exponent_nenner + (T - sdd_const_kelvin_korrektur_term)
+    p_s = sdd_const_faktor * math.exp(zaehler / nenner) # type: ignore (sonst kriegt man eine warnung)
     return
 
 def _update_tatsaechlicher_dampfdruck():
+    # 0. globale Variablen deklarieren
+    global p_v
+
+    # 1. Formel des tatsaechlichen Dampfdrucks
+    p_v = varphi * p_s
     return
 
-def _update_luftdruck():
+# y ist die aktuelle Hoehe des Flugzeugs
+def _update_luftdruck(y: float):
+    # 0. globale Variablen deklarieren
+    global p
+
+    # 1. Formel des Luftdrucks
+    # - Wenn a == 0 dann kann man die andere Formel nicht benutzen,
+    # da wir sonst durch 0 teilen.
+    # Deswegen muss die klassische barometrische Hoehenformel benutzt werden. -
+    if a == 0:
+       p = p0 * math.exp(-(M * g * (y - y_min))/(R * t_min)) # type: ignore (sonst kriegt man eine warnung)
+    else:
+        p = p0 * (1 - (abs(a)*(y - y_min)) / t_min) ** ((M * g) / (R * abs(a)))
     return
 
 def _update_spezifische_gaskonstante():
+    # 0. globale Variablen deklarieren
+    global R_sf
+
+    # 1. Formel der spezifischen Gaskonstante
+    R_sf = R_st / (1 - (p_v/p) * (1 - (R_st/R_sD)))
     return
 
 def _update_luftdichte():
+    # 0. globale Variablen deklarieren
+    global rho
+
+    # 1. Formel der Luftdichte
+    rho = p / (R_sf * T)
     return
