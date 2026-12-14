@@ -1,0 +1,19 @@
+{
+  "status": "FLIGHTDATA",
+  "flight data": [
+    {
+      "id": 1,
+      "time": 0,
+      "X": 300,
+      "Y": 300,
+      "pitch": 5,
+      "X force": 50,
+      "Y force": 50,
+      "X speed": 200,
+      "Y speed": 20,
+      "X acceleration": 30,
+      "Y acceleration": 10,
+      "roll friction": 0
+    }
+  ]
+}

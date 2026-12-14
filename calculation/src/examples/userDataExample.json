@@ -1,0 +1,21 @@
+{
+  "status": "USERDATA",
+  "userdata": [
+    {
+      "plane X": 300,
+      "plane Y": 300,
+      "velocity": 30,
+      "sink rate": 10,
+      "pitch": 0,
+      "thrust factor": 50,
+      "horizontal wind": 10,
+      "vertical wind": 5,
+      "temperature": 20,
+      "length of runway": 200,
+      "material of runway": "ASPHALT",
+      "wetness": "DRY",
+      "aircraft type": "A320",
+      "brake factor": 20
+    }
+  ]
+}
