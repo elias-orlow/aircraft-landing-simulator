@@ -1,0 +1,76 @@
+import numpy as np
+from numpy import ndarray
+
+class CoefficientsState:
+    def __init__(self):
+        ###### CONSTANT PARAMETER ######
+        self.c_A_slope = np.nan                         # [Einheitslos]
+        self.c_A_fall_slope = np.nan                    # [Einheitslos]
+        
+        self.alpha_stall = np.nan                       # [deg]
+        self.c_A_flat_drop = np.nan                    # [%] -> z.b. 0,1 -> 10% vom max stall
+        
+        self.delta_c_W_parasitic_flaps = np.nan         # [Einheitslos]
+        self.delta_c_W_parasitic_landing_gear = np.nan  # [Einheitslos]
+        self.c_W_parasitic = np.nan                     # [Einheitslos]
+
+        ####### DERIVED CONSTANTS ######                
+        self.c_A_max = np.nan                           # [Einheitslos]
+        self.c_A_flat = np.nan                          # [Einheitslos]
+        self.alpha_flat = np.nan                        # [Einheitslos]
+        
+        
+        ####### CALCULATED EACH STEP FROM STATE ######
+        self.alpha_deg = np.nan                         # angle of attack [deg]
+        
+        # alpha ist aktuell noch konstant, aber wird bald abhängig von y
+        
+        self.c_A = np.nan                               # [Einheitslos]
+        self.c_W = np.nan                               # [Einheitslos]
+
+
+state = CoefficientsState()
+
+def get_c_A():
+    return state.c_A
+
+def get_c_W():
+    return state.c_W
+
+def set_constants(
+    c_A_slope, c_A_fall_slope, alpha_stall, c_A_flat_drop, delta_c_W_parasitic_flaps, delta_c_W_parasitic_landing_gear, c_W_parasitic, alpha_deg,
+):
+    state.c_A_slope = c_A_slope
+    state.c_A_fall_slope = c_A_fall_slope
+    state.alpha_stall = alpha_stall
+    state.c_A_flat_drop = c_A_flat_drop
+    state.delta_c_W_parasitic_flaps = delta_c_W_parasitic_flaps
+    state.delta_c_W_parasitic_landing_gear = delta_c_W_parasitic_landing_gear
+    state.c_W_parasitic = c_W_parasitic
+    state.alpha_deg = alpha_deg
+    
+    _set_derived_constants()
+
+
+def _set_derived_constants():
+    state.c_A_max = state.alpha_stall * state.c_A_slope
+    state.c_A_flat = state.c_A_max * state.c_A_flat_drop
+    state.alpha_flat = (state.c_A_max - state.c_A_flat) / state.c_A_fall_slope
+
+def update_continuous_variables(s: ndarray):
+    # y = s[1] -> damit dann später alpha regeln
+    _update_c_A()
+    _update_c_W()
+    
+def _update_c_A():
+    if state.alpha_deg < state.alpha_stall:
+        state.c_A = state.alpha_deg * state.c_A_slope
+    if state.alpha_stall < state.alpha_stall and state.alpha_deg < state.alpha_flat:
+        state.c_A = state.c_A_max + state.c_A_fall_slope * (state.alpha_deg - state.alpha_stall)
+    if state.c_A_flat <= state.alpha_deg:
+        state.c_A = state.c_A_flat
+    
+
+def _update_c_W():
+    # hier später flap und landinggear parsitic drag einfügen
+    state.c_W = (state.c_A**2 / 10) + state.c_W_parasitic # + state.delta_c_W_parasitic_flaps ...
