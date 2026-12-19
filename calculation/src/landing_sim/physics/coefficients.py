@@ -8,7 +8,7 @@ class CoefficientsState:
         self.c_A_fall_slope = np.nan                    # [Einheitslos]
         
         self.alpha_stall = np.nan                       # [deg]
-        self.c_A_flat_drop = np.nan                    # [%] -> z.b. 0,1 -> 10% vom max stall
+        self.c_A_flat_drop = np.nan                     # [%]
         
         self.delta_c_W_parasitic_flaps = np.nan         # [Einheitslos]
         self.delta_c_W_parasitic_landing_gear = np.nan  # [Einheitslos]
@@ -53,9 +53,9 @@ def set_constants(
 
 
 def _set_derived_constants():
-    state.c_A_max = state.alpha_stall * state.c_A_slope
+    state.c_A_max = state.alpha_stall * state.c_A_slope # Annahme: Alpha läuft durch Ursprung
     state.c_A_flat = state.c_A_max * state.c_A_flat_drop
-    state.alpha_flat = (state.c_A_max - state.c_A_flat) / state.c_A_fall_slope
+    state.alpha_flat = state.alpha_stall + (state.c_A_max - state.c_A_flat) / state.c_A_fall_slope
 
 def update_continuous_variables(s: ndarray):
     # y = s[1] -> damit dann später alpha regeln
@@ -65,10 +65,12 @@ def update_continuous_variables(s: ndarray):
 def _update_c_A():
     if state.alpha_deg < state.alpha_stall:
         state.c_A = state.alpha_deg * state.c_A_slope
-    if state.alpha_stall < state.alpha_stall and state.alpha_deg < state.alpha_flat:
+    elif state.alpha_stall <= state.alpha_deg and state.alpha_deg < state.alpha_flat:
         state.c_A = state.c_A_max + state.c_A_fall_slope * (state.alpha_deg - state.alpha_stall)
-    if state.c_A_flat <= state.alpha_deg:
+    elif state.alpha_flat <= state.alpha_deg:
         state.c_A = state.c_A_flat
+    else:
+        raise ValueError
     
 
 def _update_c_W():
