@@ -9,12 +9,12 @@ import time
 # - Globale Variablen -
 
 # Konfigurationsvariablen
-abnahmerate: float = 10.0 # (in Prozent)
+abnahmerate: float = 0.01 # (in Prozent)
 
 # Startvariablen
-starthoehe_flugzeug: float = 1000
+starthoehe_flugzeug: float = 5000
 hoehe_landebahn: float = 100
-temperatur_starthoehe: float = tu.celsius_to_kelvin(-50)
+temperatur_starthoehe: float = tu.celsius_to_kelvin(-17.5)
 temperatur_landebahn: float = tu.celsius_to_kelvin(20)
 luftfeuchtigkeit: float = 0.75
 
