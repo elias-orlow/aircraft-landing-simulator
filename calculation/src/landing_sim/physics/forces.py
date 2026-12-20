@@ -4,7 +4,7 @@ from ..application.state import Phase
 from . import air
 from . import coefficients
 
-# TODO Ich würde vorschlagen, dass die geregelten Werte (angle of attack, flap zustand, schubfaktor)
+# TODO Ich würde vorschlagen, dass die geregelten Werte (angle of attack, flap zustand, schubfaktor) müssen in einem weiteren modul berechnet werden, z.b. mit "regulator.py"
 
 class ForcesState:
     def __init__(self) -> None:
@@ -38,6 +38,12 @@ class ForcesState:
         self.f_RR = np.nan                              # [N]
 
 state = ForcesState()
+
+def get_f_x():
+    return state.f[0]
+
+def get_f_y():
+    return state.f[1]
 
 def set_constants(
     initial_thrust_coefficient, max_thrust, epsilon_deg, wing_area, gravitational_constant, roll_friction_coefficient, braking_friction_coefficient, wind_speed, alpha_deg, mass
@@ -115,7 +121,6 @@ def _update_f_B():
 def _update_f():
     theta_epsilon_rad = np.deg2rad(state.theta + state.epsilon_deg)
     gamma_rad = np.deg2rad(state.gamma)
-    
     dir = np.sign(state.v[0])
     
     match state.phase:

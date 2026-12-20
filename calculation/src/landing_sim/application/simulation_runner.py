@@ -14,3 +14,33 @@ def run_simulation():
     # 6 send the data to unity (socket.py)
     return
 
+
+
+# TODO Temporary von FLO
+# zu 5. enter the main loop
+#   SHOULD SWITCH PHASE?
+#   => yes
+#       -> new phase
+#       -> prepare state for phase (das müsste man vielleicht machen, weil in 
+#          der air phase die winkelgeschwindigkeit etc nicht gesetzt wird und
+#          z.B. theta gar nicht im zustand geupdated wird)
+#       -> ...
+#   => no
+#       -> nothing
+#
+#   UPDATE_CONTINOUS_VARIABLES
+#
+#   MATCH PHASE:
+#   => air
+#       -> f = lambda z: f_air(z, m, fx, fy, M, I)
+#   => contact
+#       -> ...
+#   => ground
+#       -> ...
+#   => undefined 
+#       -> raise valueerror
+#
+#   => finished
+#       -> break
+#
+#   FOLGEZUSTAND BERECHNEN MIT EULER STEP

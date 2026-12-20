@@ -1,5 +1,6 @@
 # --- this module can solve differential equations using the euler method ---
 
+
 def dgl_euler_solver(f, x0, y0, dt, n):
     x = x0
     y = y0
@@ -9,6 +10,3 @@ def dgl_euler_solver(f, x0, y0, dt, n):
         x += dt
         result.append((x, y))
     return result
-
-
-
