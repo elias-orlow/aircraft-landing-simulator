@@ -217,6 +217,6 @@ def _update_luftdichte():
     return
 
 # TODO: Fragen ob okay. Die Methode hier kann verwendet werden, um bei tests die luftdichte konstant zu lassen
-def _override_luftdichte(new_rho):
+def override_luftdichte(new_rho):
     global rho
     rho = new_rho

@@ -2,7 +2,7 @@ import numpy as np
 
 from landing_sim.physics import forces, coefficients, air
 from landing_sim.application.state import Phase
-from landing_sim.numerics import plotter, dgl, euler
+from landing_sim.numerics import dgl, euler
 
 def test_horizontal_flight():
     """
@@ -10,7 +10,7 @@ def test_horizontal_flight():
     
     1) Es wird getestet, ob bei einer Flugweite von 5000m die y Position um weniger als 0,1 Meter abweicht.
     
-    2) Es wird getestet, ob die x-Geschwindigkeit von v_x = 50 m/s über diesen zeitraum im Durchschnitt gleich bleibt, sodass die x Position nach 100000 Schritten (dt=0.001) um weniger als 0,1 Meter vom erwarteten x Wert (5000) abweicht.
+    2) Es wird getestet, ob die x-Geschwindigkeit von v_x = 50 m/s über diesen zeitraum im Durchschnitt gleich bleibt, sodass die x Position nach 100000 Schritten (dt=0.001) um weniger als 0,1 Meter vom erwarteten x Wert (5000m) abweicht.
     """
     
     # Notizen vorab
@@ -84,7 +84,7 @@ def test_horizontal_flight():
         mass=m
     )
         
-    air._override_luftdichte(rho)
+    air.override_luftdichte(rho)
     
     #######################
     # CREATE STATE VECTOR #
@@ -129,7 +129,7 @@ def test_horizontal_flight():
         )
         
         ### do an euler step ###
-        z = euler.euler_step(f, z, dt)
+        z = euler.step(f, z, dt)
 
         ### update list of points in 2D space ###
         list.append((x, y))
@@ -153,4 +153,3 @@ def test_horizontal_flight():
     assert(np.abs(y_last - y0) < 0.1 )
     
     print("TEST FINSIHED SUCCESSFULLY!!!")
-    

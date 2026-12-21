@@ -3,8 +3,6 @@ from numpy import ndarray
 from landing_sim.application.state import Phase
 from landing_sim.physics import air, coefficients
 
-# TODO Ich würde vorschlagen, dass die geregelten Werte (angle of attack, flap zustand, schubfaktor) müssen in einem weiteren modul berechnet werden, z.b. mit "regulator.py"
-
 class ForcesState:
     def __init__(self) -> None:
         ###### CONSTANT PARAMETER ######
