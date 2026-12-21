@@ -1,8 +1,7 @@
 import numpy as np
 from numpy import ndarray
-from ..application.state import Phase
-from . import air
-from . import coefficients
+from landing_sim.application.state import Phase
+from landing_sim.physics import air, coefficients
 
 # TODO Ich würde vorschlagen, dass die geregelten Werte (angle of attack, flap zustand, schubfaktor) müssen in einem weiteren modul berechnet werden, z.b. mit "regulator.py"
 
@@ -139,7 +138,7 @@ def _update_f():
             state.f[0] = state.f_S * np.cos(theta_epsilon_rad) - state.f_W - dir * (state.f_RR + state.f_B)
             
             # f_y
-            state.f[1] = 0 # noch unklar ob das so clean ist
+            state.f[1] = 0
             
         case Phase.CONTACT:
             # f_x

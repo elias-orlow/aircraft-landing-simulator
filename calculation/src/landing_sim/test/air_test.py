@@ -1,8 +1,8 @@
 # --- This module is designed to test the air.py module ---
 # Use method test_air().
 
-from physics import air
-from util import temperature_util as tu
+from landing_sim.physics import air
+from landing_sim.util import temperature_util as tu
 import time
 
 
