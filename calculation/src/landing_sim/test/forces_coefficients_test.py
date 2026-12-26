@@ -89,7 +89,7 @@ def test_horizontal_flight():
             
     #######################
     # CREATE STATE VECTOR #
-    #######################
+    #######################                                                                    
     
     x = 0
     y = 0

@@ -59,7 +59,6 @@ def _set_derived_constants():
     state.alpha_flat = state.alpha_stall + (state.c_A_max - state.c_A_flat) / state.c_A_fall_slope
 
 def update_continuous_variables():
-    # y = s[1] -> damit dann später alpha regeln
     _update_alpha()
     _update_c_A()
     _update_c_W()
