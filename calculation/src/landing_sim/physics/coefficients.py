@@ -1,6 +1,8 @@
 import numpy as np
 from numpy import ndarray
 
+from landing_sim.physics import regulator
+
 class CoefficientsState:
     def __init__(self):
         ###### CONSTANT PARAMETER ######
@@ -38,7 +40,7 @@ def get_c_W():
     return state.c_W
 
 def set_constants(
-    c_A_slope, c_A_fall_slope, alpha_stall, c_A_flat_drop, delta_c_W_parasitic_flaps, delta_c_W_parasitic_landing_gear, c_W_parasitic, alpha_deg,
+    c_A_slope, c_A_fall_slope, alpha_stall, c_A_flat_drop, delta_c_W_parasitic_flaps, delta_c_W_parasitic_landing_gear, c_W_parasitic,
 ):
     state.c_A_slope = c_A_slope
     state.c_A_fall_slope = c_A_fall_slope
@@ -47,7 +49,6 @@ def set_constants(
     state.delta_c_W_parasitic_flaps = delta_c_W_parasitic_flaps
     state.delta_c_W_parasitic_landing_gear = delta_c_W_parasitic_landing_gear
     state.c_W_parasitic = c_W_parasitic
-    state.alpha_deg = alpha_deg
     
     _set_derived_constants()
 
@@ -59,9 +60,13 @@ def _set_derived_constants():
 
 def update_continuous_variables():
     # y = s[1] -> damit dann später alpha regeln
+    _update_alpha()
     _update_c_A()
     _update_c_W()
     
+def _update_alpha():
+    state.alpha_deg = regulator.get_alpha()
+
 def _update_c_A():
     if state.alpha_deg < state.alpha_stall:
         state.c_A = state.alpha_deg * state.c_A_slope
@@ -72,7 +77,6 @@ def _update_c_A():
     else:
         raise ValueError
     
-
 def _update_c_W():
     # hier später flap und landinggear parsitic drag einfügen
     state.c_W = (state.c_A**2 / 10) + state.c_W_parasitic # + state.delta_c_W_parasitic_flaps ...

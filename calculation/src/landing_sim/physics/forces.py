@@ -1,12 +1,11 @@
 import numpy as np
 from numpy import ndarray
 from landing_sim.application.state import Phase
-from landing_sim.physics import air, coefficients
+from landing_sim.physics import air, coefficients, regulator
 
 class ForcesState:
     def __init__(self) -> None:
         ###### CONSTANT PARAMETER ######
-        self.initial_thrust_coefficient = np.nan        # [Einheitslos]
         self.max_thrust = np.nan                        # [N]
         self.epsilon_deg = np.nan                       # thrust angle [deg]
         self.wing_area = np.nan                         # [m^2]
@@ -18,10 +17,8 @@ class ForcesState:
         
         ####### DERIVED CONSTANTS ######                
         self.f_G = np.nan                               # [N]
-        self.f_S = np.nan                               # [N]
 
         ####### CALCULATED EACH STEP FROM STATE ######
-        self.alpha_deg = np.nan                         # angle of attack [deg]
         self.theta = np.nan                             # pitch [deg]
         self.gamma = np.nan                             # flight path angle [deg]
         self.phase: Phase = Phase.UNDEFINED             # [Einheitslos]
@@ -34,6 +31,8 @@ class ForcesState:
         self.f_B = np.nan                               # [N]
         self.f_RR = np.nan                              # [N]
 
+        self.f_S = np.nan                               # [N]
+
 state = ForcesState()
 
 def get_f_x():
@@ -43,9 +42,8 @@ def get_f_y():
     return state.f[1]
 
 def set_constants(
-    initial_thrust_coefficient, max_thrust, epsilon_deg, wing_area, gravitational_constant, roll_friction_coefficient, braking_friction_coefficient, wind_speed, alpha_deg, mass
+    max_thrust, epsilon_deg, wing_area, gravitational_constant, roll_friction_coefficient, braking_friction_coefficient, wind_speed, mass
 ):    
-    state.initial_thrust_coefficient = initial_thrust_coefficient
     state.max_thrust = max_thrust
     state.epsilon_deg = epsilon_deg
     state.wing_area = wing_area
@@ -53,7 +51,6 @@ def set_constants(
     state.roll_friction_coefficient = roll_friction_coefficient
     state.braking_friction_coefficient = braking_friction_coefficient
     state.wind_speed = wind_speed
-    state.alpha_deg = alpha_deg
     state.mass = mass
 
     # every constant must be set before calculating derived constants
@@ -61,8 +58,6 @@ def set_constants(
 
 def _set_derived_constants():
     state.f_G = state.mass * state.gravitational_constant
-    state.f_S = state.max_thrust * state.initial_thrust_coefficient
-    return
 
 
 def update_continuous_variables(phase: Phase, v: ndarray):
@@ -73,6 +68,7 @@ def update_continuous_variables(phase: Phase, v: ndarray):
     _update_phase(phase)
     _update_f_A()
     _update_f_W()
+    _update_f_S()
     
     if phase == Phase.GROUND or phase == Phase.CONTACT: 
         _update_f_N()
@@ -80,7 +76,6 @@ def update_continuous_variables(phase: Phase, v: ndarray):
         _update_f_B()
 
     _update_f()
-    return    
 
 def _update_v(v):
     state.v_air = v - np.array([state.wind_speed, 0.0])
@@ -90,7 +85,7 @@ def _update_gamma():
     state.gamma = np.rad2deg(np.arctan2(state.v_air[1], state.v_air[0]))
 
 def _update_theta():
-    state.theta = state.gamma + state.alpha_deg
+    state.theta = state.gamma + regulator.get_alpha()
 
 def _update_phase(phase: Phase):
     state.phase = phase
@@ -114,6 +109,9 @@ def _update_f_RR():
 
 def _update_f_B():
     state.f_B = state.braking_friction_coefficient * state.f_N
+
+def _update_f_S():
+    state.f_S = state.max_thrust * regulator.get_thrust_factor()
 
 def _update_f():
     theta_epsilon_rad = np.deg2rad(state.theta + state.epsilon_deg)

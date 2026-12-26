@@ -1,6 +1,6 @@
 import numpy as np
 
-from landing_sim.physics import forces, coefficients, air
+from landing_sim.physics import forces, coefficients, air, regulator
 from landing_sim.application.state import Phase
 from landing_sim.numerics import dgl, euler
 
@@ -60,6 +60,12 @@ def test_horizontal_flight():
     # SET CONSTANTS IN GLOBAL MODULE #
     ##################################
     
+    air.override_luftdichte(rho)
+    
+    regulator.override_alpha(alpha)
+    
+    regulator.override_thrust_factor(b_thrust)
+    
     coefficients.set_constants(
         c_A_slope=a_slope,
         c_A_fall_slope=-3,
@@ -68,11 +74,9 @@ def test_horizontal_flight():
         delta_c_W_parasitic_flaps=-1, # not used for this test
         delta_c_W_parasitic_landing_gear=-1, # not used for this test
         c_W_parasitic=c_w_parasitic,
-        alpha_deg=alpha
     )
     
     forces.set_constants(
-        initial_thrust_coefficient=b_thrust,
         max_thrust=f_s,
         epsilon_deg=epsilon,
         wing_area=s,
@@ -80,12 +84,9 @@ def test_horizontal_flight():
         roll_friction_coefficient=-1, # not used for this test
         braking_friction_coefficient=-1, # not used for this test
         wind_speed=wind_speed,
-        alpha_deg=alpha,
         mass=m
     )
-        
-    air.override_luftdichte(rho)
-    
+            
     #######################
     # CREATE STATE VECTOR #
     #######################
