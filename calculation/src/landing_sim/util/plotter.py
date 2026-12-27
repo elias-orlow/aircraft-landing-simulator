@@ -12,3 +12,5 @@ def plot_list_of_points(list_of_points):
 
     plt.plot(x_vals, y_vals,"o", color="red")
     plt.show()
+
+

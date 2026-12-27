@@ -41,6 +41,9 @@ def get_f_x():
 def get_f_y():
     return state.f[1]
 
+def get_theta():
+    return state.theta
+
 def set_constants(
     max_thrust, epsilon_deg, wing_area, gravitational_constant, roll_friction_coefficient, braking_friction_coefficient, wind_speed, mass
 ):    

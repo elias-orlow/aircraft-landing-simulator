@@ -2,7 +2,7 @@ import numpy as np
 from landing_sim.util import offset_util, plotter
 
 def test_rotation():
-    vec_array  = np.asarray([[1.0, 0.0], [-1.0, 0.0], [0.0, -1.0], [0.0, 1.0], ])
+    vec_array  = np.array([[1.0, 0.0], [-1.0, 0.0], [0.0, -1.0], [0.0, 1.0], ])
     
     rotated = offset_util.rotate_offsets(vec_array, 45)
     
@@ -12,11 +12,11 @@ def test_rotation():
     for vec in rotated:
         list.append(vec)
     
-    plotter.plot_list_of_points(list)
+    # TODO plotter.plot_list_of_points(list)
     
 
 def test_shift_offset():
-    vec_array  = np.asarray([[1.0, 0.0], [-1.0, 0.0], [0.0, -1.0], [0.0, 1.0], ])
+    vec_array  = np.array([[1.0, 0.0], [-1.0, 0.0], [0.0, -1.0], [0.0, 1.0], ])
     
     list = []
     for vec in vec_array:
@@ -27,6 +27,6 @@ def test_shift_offset():
     for vec in vec_array_new:
         list.append(vec)
     
-    plotter.plot_list_of_points(list)
+    # TODO plotter.plot_list_of_points(list)
     
     

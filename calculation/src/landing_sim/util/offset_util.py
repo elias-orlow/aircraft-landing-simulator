@@ -1,7 +1,7 @@
 import numpy as np
 
 
-def rotate_offsets(vec_array: np.array, deg):
+def rotate_offsets(vec_array: np.ndarray, deg: float):
     """
     Rotiert Liste an Punkten um die angegeben Rotation (Im Ursprung).
     """
@@ -14,6 +14,12 @@ def rotate_offsets(vec_array: np.array, deg):
     # mit np.transpose wieder in die ursprüngliche form umwandeln
     return np.transpose(R @ vec_array.T)
     
+def rotate_offsets_at(vec_array: np.ndarray, deg: float, origin_x: float, origin_y: float):
+    """
+    Rotiert Liste and Punkten um die angegebene Rotation um origin_x und origin_y.
+    """
+    rotated = rotate_offsets(vec_array, deg)
+    return rotated + np.array([origin_x, origin_y], dtype=rotated.dtype)
 
 def check_for_level(vec_array: np.array, level):
     """

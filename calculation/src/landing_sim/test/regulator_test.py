@@ -20,6 +20,6 @@ def test_alpha():
         regulator.update_continous_variables(i)
         points.append((i, regulator.get_alpha()))
         
-    plotter.plot_list_of_points(points)
+    # TODO plotter.plot_list_of_points(points)
         
     
