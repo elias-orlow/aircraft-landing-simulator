@@ -66,13 +66,13 @@ class TCPServerSocket:
         return data
 
     # ----- This method sends the simulation data to the C# Client -----
-    def send_data(self):
+    # The 'data' is sent to the C# Client
+    def send_data(self, data):
         # --- Object validation ---
         if not self._server_socket or not self._client_socket:
             return
-        # noinspection PyTypeChecker
         # the upper comment is needed to supress a buggy warning
-        self._client_socket.send('Hello from Server'.encode())
+        self._client_socket.send(data.encode())
 
     # ----- This method closes the sockets -----
     def close_sockets(self):
