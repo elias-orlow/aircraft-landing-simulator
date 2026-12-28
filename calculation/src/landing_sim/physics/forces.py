@@ -10,8 +10,8 @@ class ForcesState:
         self.epsilon_deg = np.nan                       # thrust angle [deg]
         self.wing_area = np.nan                         # [m^2]
         self.gravitational_constant = np.nan            # [m/s^2]
-        self.roll_friction_coefficient = np.nan         # [Einheitslos]
-        self.braking_friction_coefficient = np.nan      # [Einheitslos]
+        self.roll_friction_coefficient = np.nan         # [-]
+        self.braking_friction_coefficient = np.nan      # [-]
         self.wind_speed = np.nan                        # [m/s]
         self.mass = np.nan                              # [kg]
         
@@ -21,7 +21,7 @@ class ForcesState:
         ####### CALCULATED EACH STEP FROM STATE ######
         self.theta = np.nan                             # pitch [deg]
         self.gamma = np.nan                             # flight path angle [deg]
-        self.phase: Phase = Phase.UNDEFINED             # [Einheitslos]
+        self.phase: Phase = Phase.UNDEFINED             # [-]
         self.v_air: ndarray = np.zeros(2)               # [m/s]
         self.v: ndarray = np.zeros(2)                   # [m/s]
         self.f_A = np.nan                               # [N]
@@ -58,7 +58,7 @@ def set_constants(
 
     # every constant must be set before calculating derived constants
     _set_derived_constants()
-
+   
 def _set_derived_constants():
     state.f_G = state.mass * state.gravitational_constant
 

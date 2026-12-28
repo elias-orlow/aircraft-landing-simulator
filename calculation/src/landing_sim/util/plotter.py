@@ -1,6 +1,8 @@
 # --- this module can plot functions out of a list of points ---
 
+import numpy as np
 import matplotlib.pyplot as plt
+from matplotlib.animation import FuncAnimation
 
 def plot_list_of_points(list_of_points):
     x_vals = []
@@ -12,5 +14,33 @@ def plot_list_of_points(list_of_points):
 
     plt.plot(x_vals, y_vals,"o", color="red")
     plt.show()
+    
+def show_live_plot(sequence_of_point_lists, xlim0, xlim1, ylim0, ylim1, camera_follow_plane):
+    
+    ## Figur und Achsen anlegen
+    fig, ax = plt.subplots()
+    ax.set_xlim(xlim0, xlim1)
+    ax.set_ylim(ylim0, ylim1)
+    ax.set_aspect("equal")
+    ax.axhline(0, color="k")
 
+    ## Leerer Scatter-Plot (Punkte ohne Verbindungslinien)
+    scat = ax.scatter([], [])
 
+    ## Nächsten Frame aus der Liste setzen
+    def update(i):
+        pts = np.array(sequence_of_point_lists[i])
+        scat.set_offsets(pts)
+        
+        if camera_follow_plane:    
+            cx = pts[:, 0].mean()
+            cy = pts[:, 1].mean()
+            ax.set_xlim(cx - 50, cx + 50)
+            ax.set_ylim(cy - 30, cy + 30)
+            
+        return (scat,)
+
+    ## Animation starten und Fenster öffnen
+    anim = FuncAnimation(fig, update, frames=len(sequence_of_point_lists), interval=1)
+    plt.show()
+    

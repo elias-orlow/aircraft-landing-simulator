@@ -12,7 +12,7 @@ def f_air(z, m, f_x, f_y):
     v_xdt = f_x/m
     v_ydt = f_y/m
     
-    return np.array([dxdt, dydt, v_xdt, v_ydt, np.nan, np.nan])
+    return np.array([dxdt, dydt, v_xdt, v_ydt, 0.0, 0.0])
 
 def f_contact(z, m, f_x, f_y, M, I):
     """
@@ -38,4 +38,4 @@ def f_ground(z, m, f_x):
     dxdt = v_x
     v_xdt = f_x/m
     
-    return np.array([dxdt, np.nan, v_xdt, np.nan, np.nan, np.nan])
+    return np.array([dxdt, 0.0, v_xdt, 0.0, 0.0, 0.0])

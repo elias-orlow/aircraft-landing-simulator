@@ -12,7 +12,7 @@ def test_rotation():
     for vec in rotated:
         list.append(vec)
     
-    # TODO plotter.plot_list_of_points(list)
+    plotter.plot_list_of_points(list)
     
 
 def test_shift_offset():
@@ -27,6 +27,6 @@ def test_shift_offset():
     for vec in vec_array_new:
         list.append(vec)
     
-    # TODO plotter.plot_list_of_points(list)
+    plotter.plot_list_of_points(list)
     
     

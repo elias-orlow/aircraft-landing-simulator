@@ -1,13 +1,11 @@
-import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.animation import FuncAnimation
 
 from landing_sim.physics import forces, coefficients, air, regulator
 from landing_sim.application.state import Phase
 from landing_sim.numerics import dgl, euler
-from landing_sim.util import offset_util
+from landing_sim.util import offset_util, plotter
 
-def test_temp():
+def test_landing():
     
     ###################
     # SETUP CONSTANTS #
@@ -42,7 +40,7 @@ def test_temp():
     
     # Diese Werte wurden von einer KI erstellt, um eine möglichst realistische nachbildung von anstellwinkel / schubfaktor zu höhenverhältnissen zu bekommen (würde in der realität von einem piloten gesteuert werden).
     regulator.set_constants(
-        y_alpha_mappings=[(150, alpha), (15, alpha), (5, alpha + 0.7), (0, alpha + 3.2)],
+        y_alpha_mappings=[(150, alpha), (15, alpha), (5, alpha + 10.7), (0, alpha + 3.2)],
         y_thrust_mappings=[(150, 0.76), (15, 0.76), (5, 0.3), (0, 0.0)]
     )
     
@@ -70,7 +68,6 @@ def test_temp():
     #######################
     # CREATE STATE VECTOR #
     #######################                                                                    
-    
     x = 0
     y = 150
     v_x = v_start[0]
@@ -84,7 +81,7 @@ def test_temp():
     # CREATE OFFSET POINTS #
     ########################
     
-    # beispiel cessna
+    # beispiel angelehnt an cessna kleinflugzeug
     offset_vecs = np.array([
         [1.1, 0.0],     # vorne
         [0.2, -0.9],    # fahrwerk vorne
@@ -98,11 +95,11 @@ def test_temp():
     #########################
     
     list = []
-    steps = 2000
+    steps = 20000
     dt = 0.04
-    camera_follow_plane_x = True
+    camera_follow_plane = True
     
-    for i in range(0, steps):
+    for _ in range(0, steps):
         
         x, y, v_x, v_y, theta_contact, omega = z
         
@@ -134,7 +131,6 @@ def test_temp():
             print(rotated_offsets)
             break
             
-        
         ### update list of points in 2D space ###
         list.append([v for v in rotated_offsets])
         
@@ -149,30 +145,13 @@ def test_temp():
         ### do an euler step ###
         z = euler.step(f, z, dt)
 
+    plotter.show_live_plot(
+        sequence_of_point_lists=list,
+        xlim0=0,
+        xlim1=3100,
+        ylim0=0,
+        ylim1=300,
+        camera_follow_plane=camera_follow_plane
+    )
         
-        
-    ## Figur und Achsen anlegen
-    fig, ax = plt.subplots()
-    ax.set_xlim(0, 3100)
-    ax.set_ylim(0, 400)
-    ax.set_aspect("equal")
-    ax.axhline(0, color="k")
-
-    ## Leerer Scatter-Plot (Punkte ohne Verbindungslinien)
-    scat = ax.scatter([], [])
-
-    ## Nächsten Frame aus der Liste setzen
-    def update(i):
-        pts = np.array(list[i])
-        scat.set_offsets(pts)
-        
-        if camera_follow_plane_x:    
-            cx = pts[:, 0].mean()    # Mitte der echten Punkte (ohne die ±20-m-Hilfspunkte)
-            ax.set_xlim(cx - 30, cx + 30)
-            ax.set_ylim(-2, 58)
-            
-        return (scat,)
-
-    ## Animation starten und Fenster öffnen
-    anim = FuncAnimation(fig, update, frames=len(list), interval=1)
-    plt.show()
+    

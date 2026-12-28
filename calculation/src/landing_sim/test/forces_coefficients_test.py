@@ -3,10 +3,11 @@ import numpy as np
 from landing_sim.physics import forces, coefficients, air, regulator
 from landing_sim.application.state import Phase
 from landing_sim.numerics import dgl, euler
+from landing_sim.util import plotter
 
 def test_horizontal_flight():
     """
-    Testet die Module 'forces' und 'coefficients' auf Plausibilitaet. Dazu werden die Konstanten so bestimmt, dass sich die Vertikalen und Horizontalen Kraftvektoren aufheben und keine Änderung in der Geschwindigkeit auftritt. Somit sollte sich das Flugzeug im horizontalen Flug befinden, in dem es keine Höhe verliert oder gewinnt. Es muss gelten: f_a = f_w, f_s = f_w. Die Berechnung des Anstellwinkels alpha und der Schubkraft f_s wurde vorab bestimmt und kommen nicht aus der Simulation.
+    Testet die Module 'forces' und 'coefficients' auf Plausibilitaet. Dazu werden die Konstanten so bestimmt, dass sich die Vertikalen und Horizontalen Kraftvektoren aufheben und keine Änderung in der Geschwindigkeit auftritt. Somit sollte sich das Flugzeug im horizontalen Flug befinden, in dem es keine Höhe verliert oder gewinnt. Es muss gelten: f_a = f_g, f_s = f_w. Die Berechnung des Anstellwinkels alpha und der Schubkraft f_s wurde vorab bestimmt und kommen nicht aus der Simulation.
     
     1) Es wird getestet, ob bei einer Flugweite von 5000m die y Position um weniger als 0,1 Meter abweicht.
     

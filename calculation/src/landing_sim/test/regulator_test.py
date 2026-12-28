@@ -9,7 +9,7 @@ def test_alpha():
     """
     
     regulator.set_constants(
-        y_thrust_mappings=[(0, 0), (100, 100)],
+        y_thrust_mappings=[(0, 0), (100, 1.0)],
         y_alpha_mappings=[(0, 13), (50, 5), (100, 5)]
     )
     
@@ -20,6 +20,6 @@ def test_alpha():
         regulator.update_continous_variables(i)
         points.append((i, regulator.get_alpha()))
         
-    # TODO plotter.plot_list_of_points(points)
+    plotter.plot_list_of_points(points)
         
     

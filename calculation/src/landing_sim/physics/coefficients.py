@@ -6,20 +6,20 @@ from landing_sim.physics import regulator
 class CoefficientsState:
     def __init__(self):
         ###### CONSTANT PARAMETER ######
-        self.c_A_slope = np.nan                         # [Einheitslos]
-        self.c_A_fall_slope = np.nan                    # [Einheitslos]
+        self.c_A_slope = np.nan                         # [-]
+        self.c_A_fall_slope = np.nan                    # [-]
         
         self.alpha_stall = np.nan                       # [deg]
         self.c_A_flat_drop = np.nan                     # [%]
         
-        self.delta_c_W_parasitic_flaps = np.nan         # [Einheitslos]
-        self.delta_c_W_parasitic_landing_gear = np.nan  # [Einheitslos]
-        self.c_W_parasitic = np.nan                     # [Einheitslos]
+        self.delta_c_W_parasitic_flaps = np.nan         # [-]
+        self.delta_c_W_parasitic_landing_gear = np.nan  # [-]
+        self.c_W_parasitic = np.nan                     # [-]
 
         ####### DERIVED CONSTANTS ######                
-        self.c_A_max = np.nan                           # [Einheitslos]
-        self.c_A_flat = np.nan                          # [Einheitslos]
-        self.alpha_flat = np.nan                        # [Einheitslos]
+        self.c_A_max = np.nan                           # [-]
+        self.c_A_flat = np.nan                          # [-]
+        self.alpha_flat = np.nan                        # [-]
         
         
         ####### CALCULATED EACH STEP FROM STATE ######
@@ -27,8 +27,8 @@ class CoefficientsState:
         
         # alpha ist aktuell noch konstant, aber wird bald abhängig von y
         
-        self.c_A = np.nan                               # [Einheitslos]
-        self.c_W = np.nan                               # [Einheitslos]
+        self.c_A = np.nan                               # [-]
+        self.c_W = np.nan                               # [-]
 
 
 state = CoefficientsState()

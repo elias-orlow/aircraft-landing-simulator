@@ -2,7 +2,7 @@
 
 def run_simulation():
     # - rough outline of how this method would look like -
-
+    
     # 1. retrieve parameters (as JSON) from unity (socket.py)
     # 2. read and clean the parameters and sort them into adequate collections (parameter_processor.py)
     # 3. set the constants gathered from the parameters (e.g. temperature)
