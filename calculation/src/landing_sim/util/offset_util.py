@@ -29,7 +29,7 @@ def check_for_level(vec_array: np.array, level):
     result = np.zeros(len(vec_array), dtype=bool)
     
     for i, vec in enumerate(vec_array):
-        if vec[1] < level:
+        if vec[1] <= level:
             result[i] = True
     
     return result 

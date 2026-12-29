@@ -41,6 +41,9 @@ def get_f_x():
 def get_f_y():
     return state.f[1]
 
+def get_f_vec():
+    return state.f
+
 def get_theta():
     return state.theta
 
@@ -144,4 +147,4 @@ def _update_f():
             state.f[0] = state.f_S * np.cos(theta_epsilon_rad) - state.f_A * np.sin(gamma_rad) - state.f_W * np.cos(gamma_rad) - dir * (state.f_RR + state.f_B)
             
             # f_y
-            state.f[1] = state.f_A * np.cos(gamma_rad) + state.f_S * np.sin(theta_epsilon_rad) - state.f_W * np.sin(gamma_rad) - state.f_G
+            state.f[1] = state.f_A * np.cos(gamma_rad) + state.f_S * np.sin(theta_epsilon_rad) - state.f_W * np.sin(gamma_rad) - state.f_G + state.f_N # TODO pruefen

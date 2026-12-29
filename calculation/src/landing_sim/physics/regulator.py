@@ -48,6 +48,13 @@ def _set_derived_constants():
 def update_continous_variables(y):
     _update_alpha(y)
     _update_thrust_factor(y)
+    
+def update_continous_variables(y, alpha):
+    _update_alpha_contact(alpha)
+    _update_thrust_factor(y)
+
+def _update_alpha_contact(alpha):
+    state.alpha = alpha
 
 def _update_alpha(y):
     # just for clarification, the y-position in the interpolation is the x variable, f(x) is alpha

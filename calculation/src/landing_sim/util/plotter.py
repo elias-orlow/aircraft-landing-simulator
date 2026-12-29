@@ -35,8 +35,8 @@ def show_live_plot(sequence_of_point_lists, xlim0, xlim1, ylim0, ylim1, camera_f
         if camera_follow_plane:    
             cx = pts[:, 0].mean()
             cy = pts[:, 1].mean()
-            ax.set_xlim(cx - 50, cx + 50)
-            ax.set_ylim(cy - 30, cy + 30)
+            ax.set_xlim(cx - 10, cx + 10)
+            ax.set_ylim(cy - 10, cy + 10)
             
         return (scat,)
 

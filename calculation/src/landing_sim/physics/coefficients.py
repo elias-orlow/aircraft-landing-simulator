@@ -65,7 +65,7 @@ def update_continuous_variables():
     
 def _update_alpha():
     state.alpha_deg = regulator.get_alpha()
-
+        
 def _update_c_A():
     if state.alpha_deg < state.alpha_stall:
         state.c_A = state.alpha_deg * state.c_A_slope
