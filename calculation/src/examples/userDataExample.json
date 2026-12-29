@@ -12,10 +12,10 @@
       "vertical wind": 5,
       "temperature": 20,
       "length of runway": 200,
+      "brake factor": 20,
       "material of runway": "ASPHALT",
       "wetness": "DRY",
-      "aircraft type": "A320",
-      "brake factor": 20
+      "aircraft type": "A320"
     }
   ]
 }
