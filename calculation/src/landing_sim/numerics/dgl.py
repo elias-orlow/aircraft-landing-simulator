@@ -25,7 +25,7 @@ def f_contact(z, m, f_x, f_y, M, I):
     v_xdt = f_x/m
     v_ydt = f_y/m
     thetadt = omega
-    omegadt = M/I
+    omegadt = np.rad2deg(M/I)
     
     return np.array([dxdt, dydt, v_xdt, v_ydt, thetadt, omegadt])
 

@@ -30,7 +30,6 @@ def test_contact():
     epsilon = 0.0                          # [deg]
     alpha_stall = 15                       # [deg]
     c_w_parasitic = 0.1                    # [-]
-    b_thrust = 0.0                         # [-]
     f_s = 0.0                              # [N]
     roll_friction_coefficient = 0.02       # [-]
     braking_friction_coefficient = 0.25    # [-]
@@ -48,7 +47,7 @@ def test_contact():
     print(f"alpha -> {alpha}")
 
     # Flugzeug als Stab zur Berechnung des Trägheitsmoments.
-    plane_len = 8.5                        # [m]
+    plane_len = 14.0                       # [m]
 
     ##################################
     # SET CONSTANTS IN GLOBAL MODULE #
@@ -136,7 +135,9 @@ def test_contact():
         )
                 
         ### shift for contact with y plane ###
+        shift_difference = -np.min(rotated_offsets[:, 1])
         rotated_offsets = offset_util.shift_to_level(rotated_offsets, 0.0)
+        z[1] += shift_difference
         
         ### determine contact point ###
         where_contact_vec = offset_util.check_for_level(rotated_offsets, 0.0)
@@ -185,9 +186,9 @@ def test_contact():
         ### do an euler step ###
         z = euler.step(f, z, dt)
         
-    # plotter.plot_list_of_points(
-    #     [(row[0], row[7]) for row in variables_list]
-    # )
+    plotter.plot_list_of_points(
+        [(row[0], row[7]) for row in variables_list]
+    )
     
     plotter.show_live_plot(
         sequence_of_point_lists=sequence_offset_points,

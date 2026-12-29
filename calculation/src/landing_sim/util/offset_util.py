@@ -44,9 +44,6 @@ def shift_to_level(vec_array, level):
     
     diff = level - sorted_vec_array[0,1]
     
-    if diff == 0:
-        return vec_array
-    
     for vec in vec_array:
         vec[1] += diff
     
