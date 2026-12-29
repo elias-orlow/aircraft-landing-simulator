@@ -6,37 +6,49 @@ from landing_sim.numerics import dgl, euler
 from landing_sim.util import plotter, offset_util
 
 def test_contact():
+    """
+    Testet die Module 'forces', 'coefficients' und 'inertia_torque' in der Kontaktphase. Dazu wird ein Flugzeug mit einer Startgeschwindigkeit von 30 m/s und einer Anfangsneigung von 12 Grad simuliert. Das Flugzeug wird vereinfacht als Stab dargestellt. Es wird kein Schub verwendet; Rollreibung und Bremskraft wirken abhängig von der Normalkraft.
+    
+    1) Es werden keine konkreten Simulationsziele oder Sollwerte überprüft. Insbesondere werden Geschwindigkeit, Bremsweg und Endlage nicht mit erwarteten Werten verglichen.
+    
+    2) Der simulierte Verlauf wird lediglich grafisch dargestellt. Zusätzlich wird pro Simulationsschritt vorausgesetzt, dass mindestens ein Kontaktpunkt gefunden wird.
+    """
     
     ###################
     # SETUP CONSTANTS #
     ###################
     
-    wind_speed = 0 # es wird nur x-richtung verwendet               # [m/s]
-    rho = 1.225 # hier als konstant angenommen                      # [kg/m^3]
-    g = 9.81                                                        # [m/s^2]
-    s = 10                                                          # [m^2]
-    v_start = np.array([30, 0])                                     # [m/s]
-    v_betrag = np.linalg.norm(v_start)                              # [m/s]
-    print("v_betrag ->", v_betrag)          
-    m = 1000                                                        # [kg]
-    a_slope = 0.11 # nur fuer module intialisieren                                                 # [1/deg]
-    epsilon = 0.0                                                   # [deg]
-    alpha_stall = 15 # nur fuer module intialisieren                                                # [deg]
-    c_w_parasitic = 0.1 # nur fuer module intialisieren                                             # [-]
-    b_thrust = 0.0 # kein thrust beim kontakt                                                  # [-]
-    f_s = 0.0 # kein thrust -> schubkraft egal [N]
-    roll_friction_coefficient = 0.02
-    braking_friction_coefficient = 0.25
-    
-    # theta am anfang einmal setzen, um alpha
-    theta0 = 12.0                                                    # [deg] -> part of state, but needed here to calculate alpha
-    
-    alpha = theta0 - np.rad2deg(np.atan2(v_start[1], v_start[0]))    # [deg]
-    print("alpha wird hier bestimmt durch alpha = theta - gamma. Da das Flugzeug sich hier nur in x-Richtung bewegt (v_y = 0), ist gamma ebenfalls = 0 deg.")
+    wind_speed = 0                         # [m/s]
+    rho = 1.225                            # [kg/m^3]
+    g = 9.81                               # [m/s^2]
+    s = 10                                 # [m^2]
+    v_start = np.array([30, 0])            # [m/s]
+    v_betrag = np.linalg.norm(v_start)     # [m/s]
+    print("v_betrag ->", v_betrag)
+    m = 1000                               # [kg]
+    a_slope = 0.11                         # [1/deg]
+    epsilon = 0.0                          # [deg]
+    alpha_stall = 15                       # [deg]
+    c_w_parasitic = 0.1                    # [-]
+    b_thrust = 0.0                         # [-]
+    f_s = 0.0                              # [N]
+    roll_friction_coefficient = 0.02       # [-]
+    braking_friction_coefficient = 0.25    # [-]
+
+    # Kein Schub während des Kontakts.
+    theta0 = 12.0                          # [deg]
+    alpha = (
+        theta0 - np.rad2deg(np.atan2(v_start[1], v_start[0]))
+    )                                      # [deg]
+    print(
+        "alpha wird hier bestimmt durch alpha = theta - gamma. "
+        "Da das Flugzeug sich hier nur in x-Richtung bewegt (v_y = 0), "
+        "ist gamma ebenfalls = 0 deg."
+    )
     print(f"alpha -> {alpha}")
 
-    # das flugzeug wird vereinfacht als stab dargestellt. mit der laenge des flugzeugs und der Masse m wird das traegheitsmoment (inertia) berechnet.
-    plane_len = 8.5                                                         # [m]
+    # Flugzeug als Stab zur Berechnung des Trägheitsmoments.
+    plane_len = 8.5                        # [m]
 
     ##################################
     # SET CONSTANTS IN GLOBAL MODULE #

@@ -45,12 +45,11 @@ def _set_derived_constants():
     state.xp_thrust = list(y_thrust)
     state.fp_thrust = list(thrust_factor)
 
-def update_continous_variables(y):
-    _update_alpha(y)
-    _update_thrust_factor(y)
-    
-def update_continous_variables(y, alpha):
-    _update_alpha_contact(alpha)
+def update_continous_variables(y, alpha=None):
+    if alpha == None:
+        _update_alpha(y)
+    else:
+        _update_alpha_contact(alpha)
     _update_thrust_factor(y)
 
 def _update_alpha_contact(alpha):
