@@ -1,4 +1,5 @@
 from enum import Enum;
+import numpy as np
 
 # --- this module saves the state of the plane ---
 # the state is defined by 4(+2) values:
@@ -12,6 +13,16 @@ from enum import Enum;
 # TODO: Ich glaube fast wir brauchen den state hier gar nicht direkt um den state zu speichern. man könnte aber hier hilfsmethoden definieren, die den state beim phasenwechsel vorbereiten
 
 # state = np.array([x, y, vx, vy, theta, omega])
+
+def create_initial_state(config_dict):
+    return np.array([
+        config_dict["x"],
+        config_dict["y"],
+        config_dict["v_x"],
+        config_dict["v_y"],
+        config_dict["theta"],
+        config_dict["omega"]
+    ])
 
 def set_state():
     return

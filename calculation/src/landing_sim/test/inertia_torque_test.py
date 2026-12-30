@@ -35,7 +35,7 @@ def test_contact():
     braking_friction_coefficient = 0.25    # [-]
 
     # Kein Schub während des Kontakts.
-    theta0 = 12.0                          # [deg]
+    theta0 = -20.0                          # [deg]
     alpha = (
         theta0 - np.rad2deg(np.atan2(v_start[1], v_start[0]))
     )                                      # [deg]
@@ -87,7 +87,7 @@ def test_contact():
         length=plane_len
     )
     
-    #########################
+    #########################test_contact
     # CREATE CONTACT POINTS #
     #########################
     
