@@ -15,7 +15,7 @@ def read_json(filepath: str):
     return userDataDict
 
 
-# defining the required types for each key in json
+# defining the required types for each key in the json
 @dataclass
 class UserData:
     plane_x: int
@@ -62,7 +62,7 @@ def parse_json(userData_dict: dict) -> UserData:
         raise TypeError(f"userdata[0] muss ein dict sein, erhalten: {type(entry).__name__}")
 
     #for easier access of parameters from different classes
-    #to access (for example) the plane_x parameter, write 'userData: UserData' in the class and then access it via 'self.userData.plane_x'
+    #to access (for example) the plane_x parameter, write 'userData: UserData' in the class and then access it via 'userData.plane_x'
     #example:
     #def abc (self, userData: UserData)
     #   x = userData.plane_x
