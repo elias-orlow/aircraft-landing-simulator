@@ -1,6 +1,10 @@
 # --- this module is the controller of the physics modules ---
-from landing_sim.numerics import euler
-from landing_sim.physics import air, regulator, inertia_torque, forces, coefficients
+import numpy as np
+
+from landing_sim.numerics import euler, dgl
+from landing_sim.physics import air, regulator, inertia_torque, forces, coefficients, offsets
+from landing_sim.application.state import Phase
+from landing_sim.util import offset_util
 
 # key values not final - ai generated
 def set_physical_constants(config_dict: dict):
@@ -44,47 +48,138 @@ def set_physical_constants(config_dict: dict):
         mass=config_dict["mass"],
         length=config_dict["length"],
     )
-    return
-
+    
+    offsets.set_constants(
+        offset_vecs=config_dict["offset_vecs"]
+    )
 
 def run_physics_calculations(z, dt, phase, t):
+    """
+    Ein Schritt der Physik Berechnung (Offsets, Phasenwechsel, Physikmodule, Euler-Schritt).
+    """
     
-    # unzip state
-    x, y, v_x, v_y, theta, omega = z
+    z = z.copy()
 
-    # while True -> nur damit     
-        # alpha handlen (abhängig von phase! -> 1. match)
+    # falls die phase gewechselt werden muss stellt dieser loop sicher, dass der offset nach dem wechsel neu berechnet wird 
+    while True:
         
-        # offsets berechnen
+        # state entpacken
+        x, y, v_x, v_y, theta, omega = z
+
+        ###########
+        # Offsets #
+        ###########
+        offsets.update_continous_variables(phase, x, y, theta)
         
-        # falls contact: shiften
+        # falls nicht in der luft, y position nachstellen
+        if phase == Phase.CONTACT or phase == Phase.GROUND:
+            z[1] += offsets.get_y_shift_difference()
         
-        ## CHECK FOR PHASE CHANGE
-        
-        # falls Phase.FINISHED -> return
-        
-        # falls change: prepare z, phase for new phase -> dont break so offsets and contact shifts are being calculated fresh
-        # phase = ...
-        
-        # otherwise: break out of loop
+        #################
+        # Phasenwechsel #
+        ################# 
+        new_phase = check_for_phase_change(phase, offsets.get_rotated_offsets(), v_x, theta)
+        if new_phase == phase:
+            break
+        elif new_phase == Phase.FINISHED:
+            # wenn die simulation beendet wurde, muss vorzeitig beendet werden
+            log_data = [t, x, y, v_x, v_y, theta, new_phase, offsets.get_rotated_offsets()]
+            return z, new_phase, log_data
+        else:
+            # neue phase vorbereiten
+            z = prepare_for_new_phase(z, phase, new_phase)
+            phase = new_phase
     
-    # end loop
+    ###########################
+    # Physikvariablen updaten #
+    ###########################
     
-    ## UPDATE STATE ON EVERY MODULE IN CORRECT ORDER
-    # regulator 
-        # TODO WIESO NICHT EINFACH DIE LOGIK AUSLAGERN UND IMMER ENTWEDER MIT Y UPDATEN ODER MIT GAMMA UND THETA
-    # coeff
-    # forces
-    # inertia
+    # luftdichte
+    air.update_continuous_variables(float(z[1]))
     
-    # match for phase and prepare f function with calculated forces
-    f = ...
+    # regelung von schub und anstellwinkel
+    gamma = np.rad2deg(np.atan2(v_y, v_x))
+    match phase:
+        case Phase.AIR:
+            regulator.update_continous_variables(z[1])
+            theta = gamma + regulator.get_alpha()
+        case Phase.CONTACT | Phase.GROUND:
+            # der regulator darf hier den anstellwinkel nicht vorgeben, da gamma und theta aus dem integrieren kommen
+            alpha_from_state_pitch = theta - gamma
+            regulator.update_continous_variables(z[1], alpha_from_state_pitch)
     
-    # before euler step (calculates new state), log the previous state with util method
-    # t mit loggen!
-    log_data = ... # util.create_log(forces.get_f(), ...)
+    # beiwerte fuer auftrieb und widerstand
+    coefficients.update_continuous_variables()
     
-    ## CALL EULER STEP WITH PREPARED F
+    # kraftvektoren
+    forces.update_continuous_variables(phase=phase, v=z[2:4])
+    
+    # drehmoment und traegheitsmoment falls kontaktphase 
+    if phase == Phase.CONTACT:
+        inertia_torque.update_continous_variables(
+            s=np.array([z[0], z[1]]),
+            s_force_point=offsets.get_rotated_offsets()[offsets.get_contact_index()],
+            f_vec=forces.get_contact_f_vec()
+        )
+        
+    ####################
+    # DGLs vorbereiten #
+    ####################
+    match phase:
+        case Phase.AIR:
+            f = lambda z: dgl.f_air(z, forces.get_mass(), forces.get_f_x(), forces.get_f_y())
+        case Phase.CONTACT:
+            f = lambda z: dgl.f_contact(z, forces.get_mass(), forces.get_f_x(), forces.get_f_y(), inertia_torque.get_M(), inertia_torque.get_I())
+        case Phase.GROUND:
+            f = lambda z: dgl.f_ground(z, forces.get_mass(), forces.get_f_x())
+    
+    # werte loggen (TODO auslagern)
+    log_data = [t, x, y, v_x, v_y, theta, phase, offsets.get_rotated_offsets()]
+    
+    #################
+    # Euler Schritt #
+    #################
     new_z = euler.step(f, z, dt)
     
+    # theta in z ueberschreiben, damit es, obwohl es nicht numerisch berechnet wird, im z gespeichert wird
+    if phase == Phase.AIR or phase == Phase.GROUND:
+        new_z[4] = theta
+    
     return new_z, phase, log_data
+
+
+def check_for_phase_change(phase, rotated_offsets, v_x, theta) -> Phase: 
+    """
+    Prüft auf Wechselbedingungen und gibt die jeweils folgende Phase zurueck.
+    """
+    
+    match phase:
+        case Phase.AIR:
+            if np.any(offset_util.check_for_level(rotated_offsets, 0.0)):
+                return Phase.CONTACT
+        case Phase.CONTACT:
+            if np.abs(theta) < 0.1: # TODO PRÜFEN LÖST VIELLIECHT NICHT AUS
+                return Phase.GROUND
+        case Phase.GROUND:
+            if v_x <= 0.0:
+                return Phase.FINISHED
+    return phase
+
+def prepare_for_new_phase(z, phase, new_phase) -> np.ndarray:
+    """
+    Bereitet den Zustand auf die neue Phase vor und gibt den vorbereiteten Zustand zurueck
+    """
+    z = z.copy()
+    
+    match (phase, new_phase):
+        case (Phase.AIR, Phase.CONTACT):
+            z[3] = 0.0                 
+            z[5] = 0.0                 
+        case (Phase.CONTACT, Phase.GROUND):
+            z[1] = 0.0
+            z[3] = 0.0
+            z[4] = 0.0
+            z[5] = 0.0
+        case _:
+            raise ValueError(f"Übergang {phase} -> {new_phase} nicht vorgesehen")
+    return z

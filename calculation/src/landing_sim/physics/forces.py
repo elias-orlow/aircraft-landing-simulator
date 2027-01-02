@@ -44,8 +44,17 @@ def get_f_y():
 def get_f_vec():
     return state.f
 
+def get_contact_f_vec():
+    # dieser vektor wird verwendet, um das drehmoment zu berechnen
+    return np.array([-np.sign(state.v[0]) * (state.f_RR + state.f_B), state.f_N])
+
 def get_theta():
     return state.theta
+
+def get_mass():
+    return state.mass
+
+
 
 def set_constants(
     max_thrust, epsilon_deg, wing_area, gravitational_constant, roll_friction_coefficient, braking_friction_coefficient, wind_speed, mass

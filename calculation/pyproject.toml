@@ -10,6 +10,16 @@ dependencies = [
     "scipy>=1.18.1",
 ]
 
+[project.scripts]
+aircraft-landing-sim = "landing_sim.main:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",

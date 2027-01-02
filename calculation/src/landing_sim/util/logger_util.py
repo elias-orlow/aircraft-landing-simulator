@@ -1,0 +1,1 @@
+# hier kommen methoden hin, die ein schönes log_data dict erzeugen

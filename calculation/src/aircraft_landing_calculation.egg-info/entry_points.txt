@@ -1,0 +1,2 @@
+[console_scripts]
+aircraft-landing-sim = landing_sim.main:main
