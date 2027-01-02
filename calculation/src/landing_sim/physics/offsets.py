@@ -8,12 +8,12 @@ from landing_sim.util import offset_util
 class OffsetState:
     def __init__(self) -> None:
         ###### CONSTANT PARAMETER ######
-        self.offset_vecs = None
+        self.offset_vecs = None             # [m]
                             
         ####### CALCULATED EACH STEP FROM STATE ######
-        self.rotated_offsets = None
-        self.contact_index = None
-        self.y_shift_difference = 0.0
+        self.rotated_offsets = None         # [m]
+        self.contact_index = None           # [-]
+        self.y_shift_difference = 0.0       # [m]
         
 state = OffsetState()
 
@@ -49,6 +49,5 @@ def _update_contact_index_and_shift():
     where_contact_vec = offset_util.check_for_level(state.rotated_offsets, 0.0)
     indices_contact = np.flatnonzero(where_contact_vec)
     state.contact_index = indices_contact[0]
-    # assert(len(indices_contact) > 0) # TODO PRÜFEN
 
     

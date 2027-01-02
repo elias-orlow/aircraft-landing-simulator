@@ -59,7 +59,7 @@ def run_simulation():
         result_sequence_contact_points,
         0,3000,
         -5,150,
-        False,
+        True,
         sequence_of_times=result_sequence_times,
         sequence_of_speed=result_sequence_speed,
     )
