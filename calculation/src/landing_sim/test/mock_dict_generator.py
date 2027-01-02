@@ -13,7 +13,6 @@ def generate() -> dict:
         # Hoehenabhaengige Vorgaben: (Hoehe [m], Anstellwinkel [deg])
         "y_alpha_mappings": [
             (0.0, 8.0),  # [m, deg] Anstellwinkel nahe der Landebahn
-            (2.0, 7.0),  # [m, deg] geringerer Anstellwinkel fuer eine haertere Landung
             (5.0, 10.0),  # [m, deg] moderates Abfangen vor dem Aufsetzen
             (15.0, 5.0),  # [m, deg] Anstellwinkel fuer den Sinkflug
             (150.0, 5.0),  # [m, deg] Startwert im Sinkflug
@@ -21,9 +20,8 @@ def generate() -> dict:
         # Hoehenabhaengige Vorgaben: (Hoehe [m], Schubfaktor [-])
         "y_thrust_mappings": [
             (0.0, 0.0),  # [m, -] im Roll-/Bremslauf kein Schub
-            (2.0, 1.0),  # [m, -] reduzierter Schub bei 2 m
-            (5.0, 1.0),  # [m, -] minimaler Schub beim Abfangen
-            (15.0, 1.0),  # [m, -] reduzierter Schub im Sinkflug
+            (5.0, 0.1),  # [m, -] minimaler Schub beim Abfangen
+            (15.0, 0.3),  # [m, -] reduzierter Schub im Sinkflug
             (150.0, 0.3),  # [m, -] Startwert im Sinkflug
         ],
 
@@ -53,7 +51,7 @@ def generate() -> dict:
         "x": 0.0,  # [m] Startposition entlang der Landebahn
         "y": 150.0,  # [m] Start auf der oberen Modellhoehe
         "v_x": 50.0,  # [m/s] horizontale Startgeschwindigkeit aus dem Flugtest
-        "v_y": -15.0,  # [m/s] negative Vertikalgeschwindigkeit: Sinkflug zur Landebahn
+        "v_y": -5.0,  # [m/s] negative Vertikalgeschwindigkeit: Sinkflug zur Landebahn
         "theta": 0.113,  # [deg] Flugzeugneigung passend zu alpha=5.824 deg und gamma~-5.711 deg
         "omega": 0.0,  # [deg/s] anfangs keine Nickrotation
 
